@@ -1,101 +1,100 @@
-# Campingnard — application mobile
+# Campingnard — Mobile application
 
-**L'application du campeur connecté**, en version mobile : météo, checklist de voyage, outils de
-terrain (boussole, niveau, altimètre) et suivi de batterie, dans votre poche.
+**The connected camper's app**, now on mobile: weather, travel checklist, field tools (compass,
+spirit level, altimeter) and battery tracking, right in your pocket.
 
-Application [Expo](https://expo.dev) / React Native qui consomme l'API JSON de l'
-[application web Campingnard](../campingnard-app) (Symfony), avec authentification par compte
-partagé entre le web et le mobile.
+An [Expo](https://expo.dev) / React Native app that consumes the JSON API of the
+[Campingnard web application](../campingnard-app) (Symfony). The same account works on both the
+web and mobile apps.
 
 <p align="center">
-  <img src="docs/screenshot-meteo.jpg" alt="Écran météo" width="220">
-  <img src="docs/screenshot-checklist.jpg" alt="Écran checklist" width="220">
-  <img src="docs/screenshot-spiritlevel.jpg" alt="Écran niveau à bulle" width="220">
+  <img src="docs/screenshot-meteo.jpg" alt="Weather screen" width="220">
+  <img src="docs/screenshot-checklist.jpg" alt="Checklist screen" width="220">
+  <img src="docs/screenshot-spiritlevel.jpg" alt="Spirit level screen" width="220">
 </p>
 <p align="center">
-  <img src="docs/screenshot-login.jpg" alt="Écran de connexion" width="220">
-  <img src="docs/screenshot-settings.jpg" alt="Écran paramètres" width="220">
+  <img src="docs/screenshot-login.jpg" alt="Login screen" width="220">
+  <img src="docs/screenshot-settings.jpg" alt="Settings screen" width="220">
 </p>
 
-## Fonctionnalités
+## Features
 
-Toute l'application est protégée par connexion (compte commun avec le site web).
+The entire app requires users to log in (same account as the website).
 
-- **Équipements (checklist)** — parité complète avec le site web : création, génération à partir
-  de préréglages, statut par article, actions groupées, réorganisation, filtres, édition.
-- **Outils** :
-  - **Météo** — pression + tendance 3 h et prévisions à 3 jours ([Open-Meteo](https://open-meteo.dev),
-    nécessite une connexion).
-  - **Soleil & Lune** — lever/coucher, midi solaire, golden hour, phase lunaire, calculés
-    localement (hors ligne).
-  - **Altimètre** — altitude GPS.
-  - **Boussole** — cap magnétique (capteur magnétomètre).
-  - **Niveau à bulle** — niveau deux axes (accéléromètre + retour haptique).
-- **Entretien** — rappel de recharge de batterie (activation + fréquence en jours).
-- **Paramètres** — langue (FR/EN, détection automatique de la langue de l'appareil).
+- **Gear (checklist)**: full feature parity with the website (create items, generate them from
+  presets, set a status on each item, apply bulk actions, reorder, filter and edit).
+- **Tools**:
+  - **Weather**: pressure + 3-hour trend and 3-day forecast ([Open-Meteo](https://open-meteo.dev),
+    requires an internet connection).
+  - **Sun & Moon**: sunrise/sunset, solar noon, golden hour and moon phase, calculated on the
+    device (works offline).
+  - **Altimeter**: GPS altitude.
+  - **Compass**: magnetic heading (magnetometer sensor).
+  - **Spirit level**: two-axis level (accelerometer + haptic feedback).
+- **Maintenance**: battery charging reminder (on/off + frequency in days).
+- **Settings**: language (FR/EN, with automatic detection of the device language).
 
-## Stack technique
+## Tech stack
 
-- **Expo** SDK 56 + **Expo Router** (routing par fichiers)
+- **Expo** SDK 56 + **Expo Router** (file-based routing)
 - **React Native** 0.85, **React** 19
-- **UI** : react-native-paper (`BottomNavigation` à 4 onglets)
-- **Auth** : JWT (LexikJWTAuthenticationBundle côté backend), stocké via `expo-secure-store`,
-  rafraîchi automatiquement sur 401 (`src/auth/auth-context.tsx`)
-- **Capteurs** : `expo-sensors` (accéléromètre, magnétomètre), `expo-location`, `expo-haptics`
-- **i18n** : i18next / react-i18next (FR/EN)
-- **Backend** : API Symfony du [projet web](../campingnard-app) (`src/Http/Api/Controller/`)
+- **UI**: react-native-paper (4-tab `BottomNavigation`)
+- **Auth**: JWT (LexikJWTAuthenticationBundle on the backend), stored with `expo-secure-store`,
+  automatically refreshed on 401 (`src/auth/auth-context.tsx`)
+- **Sensors**: `expo-sensors` (accelerometer, magnetometer), `expo-location`, `expo-haptics`
+- **i18n**: i18next / react-i18next (FR/EN)
+- **Backend**: Symfony API from the [web project](../campingnard-app) (`src/Http/Api/Controller/`)
 
-## Démarrage
+## Getting Started
 
-1. Installer les dépendances :
+1. Install the dependencies:
 
    ```bash
    npm install
    ```
 
-2. Lancer l'app :
+2. Start the app:
 
    ```bash
    npx expo start
    ```
 
-   Puis choisir une cible dans la sortie de la commande : development build, émulateur
-   Android, simulateur iOS, [Expo Go](https://expo.dev/go), ou navigateur web
-   (`npx expo start --web`).
+   Then choose a target in the command output: development build, Android emulator, iOS
+   simulator, [Expo Go](https://expo.dev/go), or web browser (`npx expo start --web`).
 
-3. Configurer l'URL de l'API backend si besoin — voir `src/constants/config.ts`
-   (variable `EXPO_PUBLIC_API_URL`).
-   ⚠️ Le backend tourne derrière FrankenPHP/Caddy : le certificat HTTPS local n'étant pas
-   fiable pour React Native, pointer en HTTP (`http://localhost`, émulateur Android
-   `http://10.0.2.2`, appareil physique `http://<IP-LAN>`).
+3. Configure the backend API URL if needed: see `src/constants/config.ts`
+   (`EXPO_PUBLIC_API_URL` variable).
+   ⚠️ The backend runs behind FrankenPHP/Caddy. React Native doesn't trust the local HTTPS
+   certificate, so use HTTP instead (`http://localhost`, Android emulator `http://10.0.2.2`,
+   physical device `http://<LAN-IP>`).
 
 ## Architecture
 
 ```
 src/
-  app/                # Routes Expo Router (login, register, forgot-password, index)
-  auth/                # AuthProvider / useAuth — session JWT
-  api/                 # Client API (login, register, forgotPassword, refresh, apiFetch)
-  components/          # main-tabs.tsx (BottomNavigation à 4 onglets)
-  features/            # Écrans par onglet : checklist, tools, maintenance, settings
-  i18n/                # Traductions FR/EN
+  app/                 # Expo Router routes (login, register, forgot-password, index)
+  auth/                # AuthProvider / useAuth — JWT session
+  api/                 # API client (login, register, forgotPassword, refresh, apiFetch)
+  components/          # main-tabs.tsx (4-tab BottomNavigation)
+  features/            # Screens for each tab: checklist, tools, maintenance, settings
+  i18n/                # FR/EN translations
   constants/           # Config (API_BASE_URL, …)
 ```
 
-Tous les identifiants de code (dossiers, clés de route/onglet, clés i18n) sont en anglais ;
-seules les valeurs de traduction affichées à l'utilisateur sont en français.
+All code identifiers (folders, route/tab keys, i18n keys) are in English; only the translation
+values shown to users are in French.
 
 ## Scripts
 
-| Script            | Effet                          |
-| ------------------ | ------------------------------- |
-| `npm run start`    | `expo start`                    |
-| `npm run android`  | `expo start --android`          |
-| `npm run ios`      | `expo start --ios`              |
-| `npm run web`      | `expo start --web`              |
-| `npm run lint`     | `expo lint`                     |
+| Script            | What it does           |
+| ----------------- | ---------------------- |
+| `npm run start`   | `expo start`           |
+| `npm run android` | `expo start --android` |
+| `npm run ios`     | `expo start --ios`     |
+| `npm run web`     | `expo start --web`     |
+| `npm run lint`    | `expo lint`            |
 
-## En savoir plus
+## Learn more
 
-- [Documentation Expo](https://docs.expo.dev/)
+- [Expo documentation](https://docs.expo.dev/)
 - [Expo Router](https://docs.expo.dev/router/introduction)
